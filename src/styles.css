@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+
+@theme {
+	--font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+
+	--color-background: oklch(100% 0 0);
+	--color-foreground: oklch(14.5% 0 0);
+	--color-card: oklch(100% 0 0);
+	--color-card-foreground: oklch(14.5% 0 0);
+	--color-primary: oklch(20.5% 0 0);
+	--color-primary-foreground: oklch(98.5% 0 0);
+	--color-secondary: oklch(97% 0 0);
+	--color-secondary-foreground: oklch(20.5% 0 0);
+	--color-muted: oklch(97% 0 0);
+	--color-muted-foreground: oklch(55.6% 0 0);
+	--color-accent: oklch(97% 0 0);
+	--color-accent-foreground: oklch(20.5% 0 0);
+	--color-destructive: oklch(57.7% 0.245 27.325);
+	--color-border: oklch(92.2% 0 0);
+	--color-input: oklch(92.2% 0 0);
+	--color-ring: oklch(70.8% 0 0);
+	--radius-lg: 0.5rem;
+	--radius-md: calc(0.5rem - 2px);
+	--radius-sm: calc(0.5rem - 4px);
+}
+
+@layer base {
+	* {
+		@apply border-border;
+	}
+	body {
+		@apply bg-background text-foreground font-sans antialiased;
+	}
+}

@@ -1,0 +1,14 @@
+node_modules
+.DS_Store
+dist
+.output
+.vinxi
+.tanstack
+.env
+.env.local
+*.local
+.turbo
+coverage
+.vscode/*
+!.vscode/extensions.json
+.idea

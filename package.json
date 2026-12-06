@@ -1,0 +1,46 @@
+{
+	"name": "tanstack-start-template",
+	"description": "Production-ready TanStack Start full-stack template — service layer, Supabase, protected routes, shadcn/ui",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"start": "node .output/server/index.mjs",
+		"typecheck": "tsc --noEmit",
+		"format": "prettier --write \"**/*.{js,ts,tsx,jsx,json,md,css}\"",
+		"gen-types": "pnpm dlx supabase gen types --schema public > ./src/types/database.ts --remote && prettier --write ./src/types/database.ts"
+	},
+	"dependencies": {
+		"@fontsource-variable/geist": "^5.3.0",
+		"@hookform/resolvers": "^5.0.1",
+		"@supabase/ssr": "^0.6.1",
+		"@supabase/supabase-js": "^2.49.8",
+		"@tanstack/react-query": "^5.80.7",
+		"@tanstack/react-router": "^1.120.15",
+		"@tanstack/react-router-with-query": "^1.120.15",
+		"@tanstack/react-start": "^1.120.15",
+		"@tanstack/router-plugin": "^1.120.15",
+		"class-variance-authority": "^0.7.1",
+		"clsx": "^2.1.1",
+		"lucide-react": "^0.511.0",
+		"react": "^19.1.0",
+		"react-dom": "^19.1.0",
+		"react-hook-form": "^7.56.4",
+		"sonner": "^2.0.3",
+		"tailwind-merge": "^3.3.0",
+		"zod": "^3.25.28"
+	},
+	"devDependencies": {
+		"@tailwindcss/vite": "^4.1.7",
+		"@types/node": "^22.15.21",
+		"@types/react": "^19.1.5",
+		"@types/react-dom": "^19.1.5",
+		"@vitejs/plugin-react": "^4.5.0",
+		"prettier": "^3.5.3",
+		"tailwindcss": "^4.1.7",
+		"typescript": "^5.8.3",
+		"vite": "^6.3.5",
+		"vite-tsconfig-paths": "^5.1.4"
+	}
+}
