@@ -53,10 +53,13 @@ export function ResponderMap({ households, selectedId, onSelect, center, classNa
 				zoomControl: true,
 			});
 
-			Leaflet.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-				attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
-				maxZoom: 19,
-			}).addTo(map);
+			Leaflet.tileLayer(
+				`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${import.meta.env.VITE_CARTO_BASEMAP_API_KEY}`,
+				{
+					attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+					maxZoom: 19,
+				},
+			).addTo(map);
 
 			const group = Leaflet.layerGroup().addTo(map);
 			mapRef.current = map;
