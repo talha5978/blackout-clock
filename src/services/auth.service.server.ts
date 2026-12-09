@@ -194,14 +194,6 @@ export class AuthService extends BaseService {
 			};
 		}
 
-		if (profile.status === "blocked" || profile.status === "suspended") {
-			await this.supabase.auth.signOut();
-			return {
-				data: null,
-				error: new ApiError(`Your account has been ${profile.status}. Access denied.`, 403),
-			};
-		}
-
 		const resultData = { user, profile };
 		setCachedProfile(cookieHeader, resultData, 45);
 

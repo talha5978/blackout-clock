@@ -11,7 +11,8 @@ export class BaseService {
 	readonly headers: Headers;
 
 	protected readonly PROFILES_TABLE = "profiles";
-	protected readonly REQUESTS_TABLE = "requests";
+	protected readonly HOUSEHOLDS_TABLE = "households";
+	protected readonly SIMULATION_RUNS_TABLE = "simulation_runs";
 
 	constructor(request: Request) {
 		const { supabase, headers } = createSupabaseClient(request);

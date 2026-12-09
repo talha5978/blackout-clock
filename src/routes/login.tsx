@@ -9,7 +9,7 @@ import { loginWithPasswordFn, getGoogleAuthUrlFn, getCurrentUserFn } from "~/ser
 export const Route = createFileRoute("/login")({
 	beforeLoad: async () => {
 		const { user } = await getCurrentUserFn();
-		if (user) throw redirect({ to: "/feed" });
+		if (user) throw redirect({ to: "/dashboard" });
 	},
 	component: LoginPage,
 });
@@ -30,7 +30,7 @@ function LoginPage() {
 		try {
 			await loginWithPasswordFn({ data: values });
 			toast.success("Welcome back");
-			navigate({ to: "/feed" });
+			navigate({ to: "/dashboard" });
 		} catch (err: any) {
 			toast.error(err?.message || "Login failed");
 		}

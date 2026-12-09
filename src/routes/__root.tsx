@@ -1,10 +1,4 @@
-import {
-	Outlet,
-	createRootRouteWithContext,
-	HeadContent,
-	Scripts,
-	Link,
-} from "@tanstack/react-router";
+import { Outlet, createRootRouteWithContext, HeadContent, Scripts, Link } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import appCss from "~/styles.css?url";
@@ -41,8 +35,7 @@ function RootComponent() {
 }
 
 function ErrorBoundary({ error }: { error: unknown }) {
-	const errorMessage =
-		error instanceof Error ? error.message : "An unexpected error occurred.";
+	const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred.";
 
 	return (
 		<html lang="en">
@@ -67,9 +60,7 @@ function NotFound() {
 		<main className="min-h-screen flex items-center justify-center p-8">
 			<div className="max-w-md text-center space-y-4">
 				<h1 className="text-2xl font-bold">Page not found</h1>
-				<p className="text-muted-foreground">
-					The page you’re looking for doesn’t exist.
-				</p>
+				<p className="text-muted-foreground">The page you’re looking for doesn’t exist.</p>
 				<Link to="/" className="underline text-sm">
 					Go home
 				</Link>

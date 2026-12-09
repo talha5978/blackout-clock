@@ -1,6 +1,6 @@
 {
-	"name": "tanstack-start-template",
-	"description": "Production-ready TanStack Start full-stack template — service layer, Supabase, protected routes, shadcn/ui",
+	"name": "blackout-clock",
+	"description": "Blackout Clock — winter emergency thermal simulation for households and responders (Hackstead Winterfest)",
 	"private": true,
 	"type": "module",
 	"scripts": {

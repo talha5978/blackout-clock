@@ -8,7 +8,7 @@ import { signupWithPasswordFn, getCurrentUserFn } from "~/server/auth.functions"
 export const Route = createFileRoute("/signup")({
 	beforeLoad: async () => {
 		const { user } = await getCurrentUserFn();
-		if (user) throw redirect({ to: "/feed" });
+		if (user) throw redirect({ to: "/dashboard" });
 	},
 	component: SignupPage,
 });
@@ -28,7 +28,7 @@ function SignupPage() {
 		try {
 			await signupWithPasswordFn({ data: values });
 			toast.success("Account created — check your email to verify");
-			navigate({ to: "/feed" });
+			navigate({ to: "/dashboard" });
 		} catch (err: any) {
 			toast.error(err?.message || "Signup failed");
 		}

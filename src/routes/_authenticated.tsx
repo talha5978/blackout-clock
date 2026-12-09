@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useRouter, Link } from "@tanstack/react-router";
 import { getCurrentUserFn, logoutFn } from "~/server/auth.functions";
 import { toast } from "sonner";
 
@@ -18,9 +18,9 @@ export const Route = createFileRoute("/_authenticated")({
 			});
 		}
 
-		const isProfileIncomplete = !profile?.blood_group || !profile?.phone || !profile?.geo;
+		// Minimal completeness: need a display name
+		const isProfileIncomplete = !profile?.full_name;
 
-		// Only redirect if we are NOT already on the complete-profile page
 		if (isProfileIncomplete && !location.pathname.startsWith("/complete-profile")) {
 			throw redirect({ to: "/complete-profile" });
 		}
@@ -46,19 +46,18 @@ function AuthenticatedLayout() {
 
 	return (
 		<div className="min-h-screen flex flex-col bg-background text-foreground">
-			{/* Header */}
 			<header className="border-b sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
 					<div className="flex items-center gap-6">
-						<a href="/feed" className="font-semibold tracking-tight">
-							YourApp
-						</a>
+						<Link to="/dashboard" className="font-semibold tracking-tight">
+							Blackout Clock
+						</Link>
 						<nav className="hidden sm:flex items-center gap-4 text-sm text-muted-foreground">
-							<a href="/feed" className="hover:text-foreground transition">
-								Feed
-							</a>
-							<a href="/dashboard" className="hover:text-foreground transition">
-								Dashboard
+							<Link to="/dashboard" className="hover:text-foreground transition">
+								My home
+							</Link>
+							<a href="/responders" className="hover:text-foreground transition">
+								Responders
 							</a>
 						</nav>
 					</div>
@@ -77,15 +76,13 @@ function AuthenticatedLayout() {
 				</div>
 			</header>
 
-			{/* Main content */}
 			<main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6">
 				<Outlet />
 			</main>
 
-			{/* Footer */}
 			<footer className="border-t py-6">
 				<div className="max-w-7xl mx-auto px-4 sm:px-6 text-center text-xs text-muted-foreground">
-					Built with TanStack Start · Service layer · Supabase
+					Blackout Clock · Winter emergency thermal simulation · Hackstead Winterfest
 				</div>
 			</footer>
 		</div>

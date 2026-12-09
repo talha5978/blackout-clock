@@ -1,0 +1,190 @@
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { HouseholdService } from "~/services/household.service.server";
+import { householdInputSchema, simulateRequestSchema } from "~/schemas/household";
+import { ApiError } from "~/utils/errors/ApiError";
+import { z } from "zod";
+
+/**
+ * Household + simulation server functions.
+ * Mirror the auth.functions.ts pattern used by the template.
+ */
+
+// ---------------------------------------------------------------------------
+// List / get
+// ---------------------------------------------------------------------------
+
+export const listMyHouseholdsFn = createServerFn({ method: "GET" }).handler(async () => {
+	const request = getRequest();
+	const service = new HouseholdService(request);
+	const { data, error } = await service.listMine();
+
+	if (error) {
+		throw new ApiError(error.message, error.status);
+	}
+
+	return { households: data ?? [] };
+});
+
+export const getHouseholdFn = createServerFn({ method: "GET" })
+	.validator((data: unknown) => z.object({ id: z.string().uuid() }).parse(data))
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		const service = new HouseholdService(request);
+		const { data: household, error } = await service.getById(data.id);
+
+		if (error) {
+			throw new ApiError(error.message, error.status);
+		}
+
+		return { household };
+	});
+
+// ---------------------------------------------------------------------------
+// Create / update / delete
+// ---------------------------------------------------------------------------
+
+export const createHouseholdFn = createServerFn({ method: "POST" })
+	.validator((data: unknown) => householdInputSchema.parse(data))
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		const service = new HouseholdService(request);
+		const { data: household, error } = await service.create(data);
+
+		if (error) {
+			throw new ApiError(error.message, error.status);
+		}
+
+		return { household };
+	});
+
+export const updateHouseholdFn = createServerFn({ method: "POST" })
+	.validator((data: unknown) =>
+		z
+			.object({
+				id: z.string().uuid(),
+				patch: householdInputSchema.partial(),
+			})
+			.parse(data),
+	)
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		const service = new HouseholdService(request);
+		const { data: household, error } = await service.update(data.id, data.patch);
+
+		if (error) {
+			throw new ApiError(error.message, error.status);
+		}
+
+		return { household };
+	});
+
+export const deleteHouseholdFn = createServerFn({ method: "POST" })
+	.validator((data: unknown) => z.object({ id: z.string().uuid() }).parse(data))
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		const service = new HouseholdService(request);
+		const { data: ok, error } = await service.remove(data.id);
+
+		if (error) {
+			throw new ApiError(error.message, error.status);
+		}
+
+		return { success: ok };
+	});
+
+// ---------------------------------------------------------------------------
+// Simulation
+// ---------------------------------------------------------------------------
+
+/**
+ * Guest-friendly or authenticated simulation.
+ * Pass householdId to also cache results on that household.
+ */
+export const simulateFn = createServerFn({ method: "POST" })
+	.validator((data: unknown) =>
+		simulateRequestSchema
+			.extend({
+				householdId: z.string().uuid().optional(),
+			})
+			.parse(data),
+	)
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		const service = new HouseholdService(request);
+		const { data: result, error } = await service.simulate(data);
+
+		if (error) {
+			throw new ApiError(error.message, error.status);
+		}
+
+		return result;
+	});
+
+/**
+ * Re-simulate an existing household using its stored thermal inputs.
+ * Optional outdoorTempC override (e.g. for what-if scenarios).
+ */
+export const simulateExistingFn = createServerFn({ method: "POST" })
+	.validator((data: unknown) =>
+		z
+			.object({
+				householdId: z.string().uuid(),
+				outdoorTempC: z.number().min(-50).max(40).optional(),
+			})
+			.parse(data),
+	)
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		const service = new HouseholdService(request);
+		const { data: result, error } = await service.simulateExisting(data.householdId, {
+			outdoorTempC: data.outdoorTempC,
+		});
+
+		if (error) {
+			throw new ApiError(error.message, error.status);
+		}
+
+		return result;
+	});
+
+// ---------------------------------------------------------------------------
+// Responder dashboard
+// ---------------------------------------------------------------------------
+
+export const listResponderHouseholdsFn = createServerFn({ method: "GET" }).handler(async () => {
+	const request = getRequest();
+	const service = new HouseholdService(request);
+	const { data, error } = await service.listForResponders();
+
+	if (error) {
+		throw new ApiError(error.message, error.status);
+	}
+
+	return { households: data ?? [] };
+});
+
+/**
+ * "Simulate Storm" — force a cold outdoor temperature onto all demo households
+ * and re-run the thermal model. Returns the updated urgency ranking.
+ */
+export const runStormSimulationFn = createServerFn({ method: "POST" })
+	.validator((data: unknown) =>
+		z
+			.object({
+				/** Outdoor temperature to apply (°C). Default −25 for a severe blizzard. */
+				outdoorTempC: z.number().min(-50).max(10).default(-25),
+			})
+			.parse(data),
+	)
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		const service = new HouseholdService(request);
+		const { data: result, error } = await service.runStormSimulation(data.outdoorTempC);
+
+		if (error) {
+			throw new ApiError(error.message, error.status);
+		}
+
+		return result;
+	});
