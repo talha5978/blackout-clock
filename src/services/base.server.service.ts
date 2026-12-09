@@ -13,6 +13,7 @@ export class BaseService {
 	protected readonly PROFILES_TABLE = "profiles" as const;
 	protected readonly HOUSEHOLDS_TABLE = "households" as const;
 	protected readonly SIMULATION_RUNS_TABLE = "simulation_runs" as const;
+	protected readonly DISPATCHES_TABLE = "responder_dispatches" as const;
 
 	constructor(request: Request) {
 		const { supabase, headers } = createSupabaseClient(request);

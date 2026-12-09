@@ -1,7 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
 import { AuthService } from "~/services/auth.service.server";
+import { BaseService } from "~/services/base.server.service";
 import { loginSchema, signupSchema } from "~/schemas/auth";
+import { userRoleSchema } from "~/schemas/household";
+import { clearCachedProfile } from "~/utils/auth-cache.server";
 import { ApiError } from "~/utils/errors/ApiError";
 
 /**
@@ -82,4 +86,31 @@ export const getGoogleAuthUrlFn = createServerFn({ method: "GET" })
 		}
 
 		return { url: result.url };
+	});
+
+export const updateMyRoleFn = createServerFn({ method: "POST" })
+	.validator((data: unknown) =>
+		z
+			.object({
+				role: userRoleSchema,
+			})
+			.parse(data),
+	)
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		const auth = new AuthService(request);
+		const user = await auth.requireUser();
+
+		const service = new BaseService(request);
+		const { error } = await service.supabase
+			.from("profiles")
+			.update({ role: data.role })
+			.eq("id", user.id);
+
+		if (error) {
+			throw new ApiError(error.message, 500);
+		}
+
+		clearCachedProfile(request.headers.get("cookie"));
+		return { success: true, role: data.role };
 	});

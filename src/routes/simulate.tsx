@@ -1,19 +1,27 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { AppHeader } from "~/components/app-header";
 import { HouseholdForm, type HouseholdFormValues } from "~/components/household-form";
 import { SimulationResults } from "~/components/simulation-results";
 import { WeatherControls, type WeatherMode } from "~/components/weather-controls";
-import { LocationPicker, type SelectedLocation } from "~/components/location-picker";
+import { LocationPicker } from "~/components/location-picker";
+import { usePersistedLocation } from "~/lib/location-storage";
+import { getCurrentUserFn } from "~/server/auth.functions";
 import { getLiveWeatherFn, simulateFn } from "~/server/household.functions";
 import type { ThermalSimulationResult } from "~/lib/thermal";
 import type { WeatherResult } from "~/lib/weather";
 
 export const Route = createFileRoute("/simulate")({
+	beforeLoad: async () => {
+		const { user, profile } = await getCurrentUserFn();
+		return { user, profile };
+	},
 	component: SimulatePage,
 });
 
 function SimulatePage() {
+	const { user, profile } = Route.useRouteContext();
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [result, setResult] = useState<ThermalSimulationResult | null>(null);
 	const [weatherSource, setWeatherSource] = useState<"provided" | "open-meteo" | "fallback">();
@@ -21,11 +29,7 @@ function SimulatePage() {
 	const [weatherMode, setWeatherMode] = useState<WeatherMode>("live");
 	const [scenarioTemp, setScenarioTemp] = useState<string>("-15");
 	const [indoorTemp, setIndoorTemp] = useState<string>("20");
-	const [location, setLocation] = useState<SelectedLocation>({
-		label: null,
-		latitude: null,
-		longitude: null,
-	});
+	const [location, setLocation] = usePersistedLocation();
 	const [liveWeather, setLiveWeather] = useState<WeatherResult | null>(null);
 	const [weatherLoading, setWeatherLoading] = useState(false);
 
@@ -89,27 +93,7 @@ function SimulatePage() {
 
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
-			<header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40 print:hidden">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-					<Link to="/" className="font-semibold tracking-tight">
-						Blackout Clock
-					</Link>
-					<div className="flex items-center gap-3 text-sm">
-						<Link
-							to="/login"
-							className="text-muted-foreground hover:text-foreground transition-colors"
-						>
-							Log in
-						</Link>
-						<Link
-							to="/signup"
-							className="font-medium bg-primary text-primary-foreground px-3.5 py-1.5 rounded-md hover:opacity-90 transition-opacity"
-						>
-							Save your home
-						</Link>
-					</div>
-				</div>
-			</header>
+			<AppHeader user={user} profile={profile} maxWidth="6xl" />
 
 			<main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 space-y-6">
 				<div className="space-y-1.5 max-w-2xl">

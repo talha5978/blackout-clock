@@ -1,5 +1,5 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { getCookies, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 import type { Database } from "~/types/database";
 
@@ -8,6 +8,18 @@ const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY!;
 
 if (!supabaseUrl || !supabasePublishableKey) {
 	throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY environment variables.");
+}
+
+/**
+ * Server-only admin client using SUPABASE_SECRET_KEY for privileged demo/seed maintenance
+ * after server-side auth + role checks have already passed.
+ */
+export function createSupabaseAdminClient(): SupabaseClient<Database> | null {
+	const secretKey = process.env.SUPABASE_SECRET_KEY;
+	if (!secretKey) return null;
+	return createClient<Database>(supabaseUrl, secretKey, {
+		auth: { autoRefreshToken: false, persistSession: false },
+	});
 }
 
 export function createSupabaseClient(request: Request) {

@@ -3,13 +3,16 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { AppHeader } from "~/components/app-header";
 import { loginSchema, type LoginInput } from "~/schemas/auth";
 import { loginWithPasswordFn, getGoogleAuthUrlFn, getCurrentUserFn } from "~/server/auth.functions";
 
 export const Route = createFileRoute("/login")({
 	beforeLoad: async () => {
-		const { user } = await getCurrentUserFn();
-		if (user) throw redirect({ to: "/dashboard" });
+		const { user, profile } = await getCurrentUserFn();
+		if (user) {
+			throw redirect({ to: profile?.role === "responder" ? "/responders" : "/dashboard" });
+		}
 	},
 	component: LoginPage,
 });
@@ -29,8 +32,9 @@ function LoginPage() {
 	async function onSubmit(values: LoginInput) {
 		try {
 			await loginWithPasswordFn({ data: values });
+			const { profile } = await getCurrentUserFn();
 			toast.success("Signed in");
-			navigate({ to: "/dashboard" });
+			navigate({ to: profile?.role === "responder" ? "/responders" : "/dashboard" });
 		} catch (err: any) {
 			toast.error(err?.message || "Unable to sign in. Check your email and password.");
 		}
@@ -51,16 +55,7 @@ function LoginPage() {
 
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
-			<header className="border-b">
-				<div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-					<Link to="/" className="font-semibold tracking-tight">
-						Blackout Clock
-					</Link>
-					<Link to="/simulate" className="text-sm text-muted-foreground hover:text-foreground">
-						Quick simulator
-					</Link>
-				</div>
-			</header>
+			<AppHeader maxWidth="6xl" />
 
 			<main className="flex-1 flex items-center justify-center px-4 py-10">
 				<div className="w-full max-w-sm rounded-xl border bg-card p-6 sm:p-7 space-y-6">

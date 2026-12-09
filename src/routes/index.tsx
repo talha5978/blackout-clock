@@ -1,11 +1,12 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { getCurrentUserFn } from "~/server/auth.functions";
+import { AppHeader } from "~/components/app-header";
 
 export const Route = createFileRoute("/")({
 	beforeLoad: async () => {
-		const { user } = await getCurrentUserFn();
+		const { user, profile } = await getCurrentUserFn();
 		if (user) {
-			throw redirect({ to: "/dashboard" });
+			throw redirect({ to: profile?.role === "responder" ? "/responders" : "/dashboard" });
 		}
 	},
 	component: HomePage,
@@ -14,33 +15,7 @@ export const Route = createFileRoute("/")({
 function HomePage() {
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
-			<header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40">
-				<div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-					<Link to="/" className="font-semibold tracking-tight text-base">
-						Blackout Clock
-					</Link>
-					<div className="flex items-center gap-3 text-sm">
-						<Link
-							to="/simulate"
-							className="font-medium text-muted-foreground hover:text-foreground transition-colors hidden sm:inline"
-						>
-							Quick simulator
-						</Link>
-						<Link
-							to="/login"
-							className="font-medium text-muted-foreground hover:text-foreground transition-colors"
-						>
-							Log in
-						</Link>
-						<Link
-							to="/signup"
-							className="font-medium bg-primary text-primary-foreground px-3.5 py-1.5 rounded-md hover:opacity-90 transition-opacity"
-						>
-							Get started
-						</Link>
-					</div>
-				</div>
-			</header>
+			<AppHeader maxWidth="6xl" />
 
 			<main className="flex-1">
 				<section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">

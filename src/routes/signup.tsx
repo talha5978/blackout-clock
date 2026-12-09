@@ -1,20 +1,26 @@
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { AppHeader } from "~/components/app-header";
 import { signupSchema, type SignupInput } from "~/schemas/auth";
-import { signupWithPasswordFn, getCurrentUserFn } from "~/server/auth.functions";
+import { signupWithPasswordFn, getCurrentUserFn, updateMyRoleFn } from "~/server/auth.functions";
+import type { UserRole } from "~/schemas/household";
 
 export const Route = createFileRoute("/signup")({
 	beforeLoad: async () => {
-		const { user } = await getCurrentUserFn();
-		if (user) throw redirect({ to: "/dashboard" });
+		const { user, profile } = await getCurrentUserFn();
+		if (user) {
+			throw redirect({ to: profile?.role === "responder" ? "/responders" : "/dashboard" });
+		}
 	},
 	component: SignupPage,
 });
 
 function SignupPage() {
 	const navigate = useNavigate();
+	const [role, setRole] = useState<UserRole>("household");
 
 	const {
 		register,
@@ -26,9 +32,16 @@ function SignupPage() {
 
 	async function onSubmit(values: SignupInput) {
 		try {
-			await signupWithPasswordFn({ data: values });
-			toast.success("Account created — check your email to verify");
-			navigate({ to: "/dashboard" });
+			const res = await signupWithPasswordFn({ data: values });
+			if (res?.user && role !== "household") {
+				try {
+					await updateMyRoleFn({ data: { role } });
+				} catch {
+					// If email confirmation is required before session is active, user can finish in complete-profile
+				}
+			}
+			toast.success("Account created — check your email to verify if prompted");
+			navigate({ to: role === "responder" ? "/responders" : "/dashboard" });
 		} catch (err: any) {
 			toast.error(err?.message || "Unable to create account. Check your details and try again.");
 		}
@@ -36,16 +49,7 @@ function SignupPage() {
 
 	return (
 		<div className="min-h-screen flex flex-col bg-background">
-			<header className="border-b">
-				<div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-					<Link to="/" className="font-semibold tracking-tight">
-						Blackout Clock
-					</Link>
-					<Link to="/simulate" className="text-sm text-muted-foreground hover:text-foreground">
-						Quick simulator
-					</Link>
-				</div>
-			</header>
+			<AppHeader maxWidth="6xl" />
 
 			<main className="flex-1 flex items-center justify-center px-4 py-10">
 				<div className="w-full max-w-sm rounded-xl border bg-card p-6 sm:p-7 space-y-6">
@@ -111,6 +115,22 @@ function SignupPage() {
 									{errors.password.message}
 								</p>
 							)}
+						</div>
+
+						<div className="space-y-1.5">
+							<label htmlFor="signup-role" className="block text-sm font-medium">
+								I am joining as
+							</label>
+							<select
+								id="signup-role"
+								value={role}
+								onChange={(e) => setRole(e.target.value as UserRole)}
+								className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							>
+								<option value="household">Household — protect my home</option>
+								<option value="responder">Responder — triage community homes</option>
+								<option value="both">Both — protect my home &amp; help community</option>
+							</select>
 						</div>
 
 						<button

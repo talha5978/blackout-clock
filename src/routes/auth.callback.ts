@@ -31,7 +31,7 @@ export const Route = createFileRoute("/auth/callback")({
 
 		try {
 			await exchangeCodeFn({ data: { code } });
-			throw redirect({ to: "/feed" });
+			throw redirect({ to: "/dashboard" });
 		} catch (err) {
 			if (err && typeof err === "object" && "to" in err) throw err; // already a redirect
 			throw redirect({ to: "/login" });

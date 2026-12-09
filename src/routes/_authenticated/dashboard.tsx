@@ -13,7 +13,9 @@ import {
 import { HouseholdForm, type HouseholdFormValues } from "~/components/household-form";
 import { SimulationResults } from "~/components/simulation-results";
 import { WeatherControls, type WeatherMode } from "~/components/weather-controls";
-import { LocationPicker, type SelectedLocation } from "~/components/location-picker";
+import { LocationPicker } from "~/components/location-picker";
+import { usePersistedLocation } from "~/lib/location-storage";
+import type { HouseholdWithDispatch } from "~/services/household.service.server";
 import type { Database } from "~/types/database";
 import { simulateHouseholdThermal, type ThermalSimulationResult } from "~/lib/thermal";
 import type { WeatherResult } from "~/lib/weather";
@@ -32,6 +34,13 @@ const RISK_BADGE: Record<string, string> = {
 	critical: "bg-red-50 text-red-900 border-red-200",
 };
 
+const DISPATCH_BADGE: Record<string, { label: string; cls: string }> = {
+	pending: { label: "Shared with responders", cls: "bg-muted text-muted-foreground border-border" },
+	en_route: { label: "Responder en route", cls: "bg-sky-50 text-sky-900 border-sky-200" },
+	contacted: { label: "Responder checked in", cls: "bg-emerald-50 text-emerald-900 border-emerald-200" },
+	evacuated: { label: "Marked evacuated", cls: "bg-slate-100 text-slate-900 border-slate-300" },
+};
+
 function buildPreviewFromHousehold(h: Household): ThermalSimulationResult | null {
 	if (h.last_outdoor_temp_c == null) return null;
 	return simulateHouseholdThermal({
@@ -46,11 +55,11 @@ function buildPreviewFromHousehold(h: Household): ThermalSimulationResult | null
 
 function DashboardPage() {
 	const { profile } = Route.useRouteContext();
-	const [households, setHouseholds] = useState<Household[]>([]);
+	const [households, setHouseholds] = useState<HouseholdWithDispatch[]>([]);
 	const [loading, setLoading] = useState(true);
 
 	const [formMode, setFormMode] = useState<"closed" | "create" | "edit">("closed");
-	const [editingHome, setEditingHome] = useState<Household | null>(null);
+	const [editingHome, setEditingHome] = useState<HouseholdWithDispatch | null>(null);
 	const [saving, setSaving] = useState(false);
 
 	const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -61,11 +70,7 @@ function DashboardPage() {
 	const [weatherMode, setWeatherMode] = useState<WeatherMode>("live");
 	const [scenarioTemp, setScenarioTemp] = useState<string>("-15");
 	const [indoorTemp, setIndoorTemp] = useState<string>("20");
-	const [fallbackLocation, setFallbackLocation] = useState<SelectedLocation>({
-		label: null,
-		latitude: null,
-		longitude: null,
-	});
+	const [fallbackLocation, setFallbackLocation] = usePersistedLocation();
 	const [liveWeather, setLiveWeather] = useState<WeatherResult | null>(null);
 	const [weatherLoading, setWeatherLoading] = useState(false);
 
@@ -459,6 +464,33 @@ function DashboardPage() {
 												</span>
 											)}
 										</p>
+									)}
+
+									{h.share_with_responders && (
+										<div className="pt-1">
+											{(() => {
+												const statusKey = h.dispatch?.status ?? "pending";
+												const meta =
+													DISPATCH_BADGE[statusKey] ?? DISPATCH_BADGE.pending;
+												return (
+													<div className="space-y-1">
+														<span
+															className={cn(
+																"inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium",
+																meta.cls,
+															)}
+														>
+															{meta.label}
+														</span>
+														{h.dispatch?.notes && (
+															<p className="text-xs text-muted-foreground">
+																Responder note: {h.dispatch.notes}
+															</p>
+														)}
+													</div>
+												);
+											})()}
+										</div>
 									)}
 
 									<div className="flex flex-wrap items-center gap-2 pt-0.5">

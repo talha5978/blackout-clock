@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,6 +7,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { AuthService } from "~/services/auth.service.server";
 import { BaseService } from "~/services/base.server.service";
+import { clearCachedProfile } from "~/utils/auth-cache.server";
 import { ApiError } from "~/utils/errors/ApiError";
 
 const profileSchema = z.object({
@@ -38,6 +39,7 @@ const updateProfileFn = createServerFn({ method: "POST" })
 			throw new ApiError(error.message, 500);
 		}
 
+		clearCachedProfile(request.headers.get("cookie"));
 		return { success: true };
 	});
 
@@ -46,21 +48,30 @@ export const Route = createFileRoute("/_authenticated/complete-profile")({
 });
 
 function CompleteProfilePage() {
+	const { profile } = Route.useRouteContext();
 	const navigate = useNavigate();
+	const router = useRouter();
+	const isEditing = Boolean(profile?.full_name);
+
 	const {
 		register,
 		handleSubmit,
 		formState: { errors, isSubmitting },
 	} = useForm<ProfileInput>({
 		resolver: zodResolver(profileSchema),
-		defaultValues: { role: "household" },
+		defaultValues: {
+			full_name: profile?.full_name ?? "",
+			phone: profile?.phone ?? "",
+			role: (profile?.role as ProfileInput["role"]) ?? "household",
+		},
 	});
 
 	async function onSubmit(values: ProfileInput) {
 		try {
 			await updateProfileFn({ data: values });
-			toast.success("Profile completed");
-			navigate({ to: "/dashboard" });
+			await router.invalidate();
+			toast.success(isEditing ? "Profile updated" : "Profile completed");
+			navigate({ to: values.role === "responder" ? "/responders" : "/dashboard" });
 		} catch (err: any) {
 			toast.error(err?.message || "Failed to update profile");
 		}
@@ -69,9 +80,12 @@ function CompleteProfilePage() {
 	return (
 		<div className="max-w-md mx-auto rounded-xl border bg-card p-6 sm:p-7 space-y-6">
 			<div className="space-y-1.5">
-				<h1 className="text-2xl font-bold tracking-tight">Complete your profile</h1>
+				<h1 className="text-2xl font-bold tracking-tight">
+					{isEditing ? "Profile & role settings" : "Complete your profile"}
+				</h1>
 				<p className="text-sm text-muted-foreground">
-					A few details so we can personalise your emergency plan.
+					Manage your contact details and whether you use Blackout Clock as a household, responder,
+					or both.
 				</p>
 			</div>
 
@@ -116,7 +130,7 @@ function CompleteProfilePage() {
 
 				<div className="space-y-1.5">
 					<label htmlFor="cp-role" className="block text-sm font-medium">
-						I am joining as
+						Role
 					</label>
 					<select
 						id="cp-role"
@@ -124,8 +138,8 @@ function CompleteProfilePage() {
 						{...register("role")}
 					>
 						<option value="household">Household — protect my home</option>
-						<option value="responder">Responder — help prioritise homes</option>
-						<option value="both">Both</option>
+						<option value="responder">Responder — triage community homes</option>
+						<option value="both">Both — protect my home &amp; triage community</option>
 					</select>
 					{errors.role && (
 						<p className="text-xs text-destructive" role="alert">
@@ -134,13 +148,23 @@ function CompleteProfilePage() {
 					)}
 				</div>
 
-				<button
-					type="submit"
-					disabled={isSubmitting}
-					className="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-				>
-					{isSubmitting ? "Saving…" : "Save & continue"}
-				</button>
+				<div className="flex items-center gap-2.5 pt-1">
+					<button
+						type="submit"
+						disabled={isSubmitting}
+						className="flex-1 h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+					>
+						{isSubmitting ? "Saving…" : isEditing ? "Save changes" : "Save & continue"}
+					</button>
+					{isEditing && (
+						<Link
+							to={profile?.role === "responder" ? "/responders" : "/dashboard"}
+							className="inline-flex items-center h-10 px-4 rounded-md border text-sm font-medium hover:bg-accent transition-colors"
+						>
+							Cancel
+						</Link>
+					)}
+				</div>
 			</form>
 		</div>
 	);

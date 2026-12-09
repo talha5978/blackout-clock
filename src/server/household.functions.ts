@@ -204,26 +204,80 @@ export const listResponderHouseholdsFn = createServerFn({ method: "GET" }).handl
 });
 
 /**
- * "Simulate Storm" — force a cold outdoor temperature onto all demo households
- * and re-run the thermal model. Returns the updated urgency ranking.
+ * "Simulate Storm" or "Apply Live Weather" — re-runs thermal simulation on all demo
+ * households and returns the updated urgency ranking.
  */
 export const runStormSimulationFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) =>
 		z
 			.object({
-				/** Outdoor temperature to apply (°C). Default −25 for a severe blizzard. */
-				outdoorTempC: z.number().min(-50).max(10).default(-25),
+				/** Omit for live Open-Meteo weather; pass a number for a forced storm scenario. */
+				outdoorTempC: z.number().min(-50).max(40).optional(),
+				latitude: z.number().min(-90).max(90).optional().nullable(),
+				longitude: z.number().min(-180).max(180).optional().nullable(),
 			})
 			.parse(data),
 	)
 	.handler(async ({ data }) => {
 		const request = getRequest();
 		const service = new HouseholdService(request);
-		const { data: result, error } = await service.runStormSimulation(data.outdoorTempC);
+		const { data: result, error } = await service.runStormSimulation(data.outdoorTempC, {
+			latitude: data.latitude,
+			longitude: data.longitude,
+		});
 
 		if (error) {
 			throw new ApiError(error.message, error.status);
 		}
 
 		return result;
+	});
+
+export const seedDemoHouseholdsFn = createServerFn({ method: "POST" })
+	.validator((data: unknown) =>
+		z
+			.object({
+				latitude: z.number().min(-90).max(90).optional().nullable(),
+				longitude: z.number().min(-180).max(180).optional().nullable(),
+				areaName: z.string().max(120).optional().nullable(),
+			})
+			.optional()
+			.parse(data),
+	)
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		const service = new HouseholdService(request);
+		const { data: result, error } = await service.seedDemoHouseholds(data);
+
+		if (error) {
+			throw new ApiError(error.message, error.status);
+		}
+
+		return result;
+	});
+
+export const upsertDispatchFn = createServerFn({ method: "POST" })
+	.validator((data: unknown) =>
+		z
+			.object({
+				householdId: z.string().uuid(),
+				status: z.enum(["pending", "en_route", "contacted", "evacuated"]),
+				notes: z.string().max(500).optional().nullable(),
+			})
+			.parse(data),
+	)
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		const service = new HouseholdService(request);
+		const { data: result, error } = await service.upsertDispatch(
+			data.householdId,
+			data.status,
+			data.notes,
+		);
+
+		if (error) {
+			throw new ApiError(error.message, error.status);
+		}
+
+		return { dispatch: result };
 	});

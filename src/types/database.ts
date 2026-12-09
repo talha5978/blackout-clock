@@ -114,6 +114,49 @@ export type Database = {
 				};
 				Relationships: [];
 			};
+			responder_dispatches: {
+				Row: {
+					household_id: string;
+					notes: string | null;
+					responder_id: string | null;
+					responder_name: string | null;
+					status: string;
+					updated_at: string;
+				};
+				ComputedFields: never;
+				Insert: {
+					household_id: string;
+					notes?: string | null;
+					responder_id?: string | null;
+					responder_name?: string | null;
+					status?: string;
+					updated_at?: string;
+				};
+				Update: {
+					household_id?: string;
+					notes?: string | null;
+					responder_id?: string | null;
+					responder_name?: string | null;
+					status?: string;
+					updated_at?: string;
+				};
+				Relationships: [
+					{
+						foreignKeyName: "responder_dispatches_household_id_fkey";
+						columns: ["household_id"];
+						isOneToOne: true;
+						referencedRelation: "households";
+						referencedColumns: ["id"];
+					},
+					{
+						foreignKeyName: "responder_dispatches_responder_id_fkey";
+						columns: ["responder_id"];
+						isOneToOne: false;
+						referencedRelation: "profiles";
+						referencedColumns: ["id"];
+					},
+				];
+			};
 			simulation_runs: {
 				Row: {
 					created_at: string;
@@ -294,3 +337,4 @@ export const Constants = {
 export type Household = Tables<"households">;
 export type Profile = Tables<"profiles">;
 export type SimulationRun = Tables<"simulation_runs">;
+export type ResponderDispatch = Tables<"responder_dispatches">;
