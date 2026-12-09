@@ -319,7 +319,7 @@ export class HouseholdService extends BaseService {
 	 */
 	async simulateExisting(
 		householdId: string,
-		overrides?: { outdoorTempC?: number },
+		overrides?: { outdoorTempC?: number; indoorTempC?: number; latitude?: number; longitude?: number },
 	): Promise<
 		ServiceResult<{
 			result: ThermalSimulationResult;
@@ -337,12 +337,13 @@ export class HouseholdService extends BaseService {
 			const sim = await this.simulate({
 				householdId,
 				floorAreaM2: Number(h.floor_area_m2),
-				insulation: h.insulation,
+				insulation: h.insulation as SimulateRequest["insulation"],
 				floors: h.floors,
 				occupants: h.occupants,
 				vulnerableCount: h.vulnerable_count,
-				latitude: h.latitude ?? undefined,
-				longitude: h.longitude ?? undefined,
+				latitude: overrides?.latitude ?? h.latitude ?? undefined,
+				longitude: overrides?.longitude ?? h.longitude ?? undefined,
+				indoorTempC: overrides?.indoorTempC,
 				outdoorTempC: overrides?.outdoorTempC,
 			});
 
@@ -457,7 +458,7 @@ export class HouseholdService extends BaseService {
 			for (const h of households) {
 				const thermal = simulateHouseholdThermal({
 					floorAreaM2: Number(h.floor_area_m2),
-					insulation: h.insulation,
+					insulation: h.insulation as SimulateRequest["insulation"],
 					occupants: h.occupants,
 					vulnerableCount: h.vulnerable_count,
 					floors: h.floors,

@@ -290,3 +290,7 @@ export const Constants = {
 		Enums: {},
 	},
 } as const;
+
+export type Household = Tables<"households">;
+export type Profile = Tables<"profiles">;
+export type SimulationRun = Tables<"simulation_runs">;

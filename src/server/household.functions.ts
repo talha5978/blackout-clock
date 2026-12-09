@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { HouseholdService } from "~/services/household.service.server";
 import { householdInputSchema, simulateRequestSchema } from "~/schemas/household";
+import { fetchOutdoorTempC, searchLocations } from "~/lib/weather";
 import { ApiError } from "~/utils/errors/ApiError";
 import { z } from "zod";
 
@@ -123,7 +124,8 @@ export const simulateFn = createServerFn({ method: "POST" })
 
 /**
  * Re-simulate an existing household using its stored thermal inputs.
- * Optional outdoorTempC override (e.g. for what-if scenarios).
+ * Optional outdoorTempC / indoorTempC / coordinates overrides.
+ * When outdoorTempC is omitted, fetches live Open-Meteo weather.
  */
 export const simulateExistingFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) =>
@@ -131,6 +133,9 @@ export const simulateExistingFn = createServerFn({ method: "POST" })
 			.object({
 				householdId: z.string().uuid(),
 				outdoorTempC: z.number().min(-50).max(40).optional(),
+				indoorTempC: z.number().min(-10).max(35).optional(),
+				latitude: z.number().min(-90).max(90).optional(),
+				longitude: z.number().min(-180).max(180).optional(),
 			})
 			.parse(data),
 	)
@@ -139,6 +144,9 @@ export const simulateExistingFn = createServerFn({ method: "POST" })
 		const service = new HouseholdService(request);
 		const { data: result, error } = await service.simulateExisting(data.householdId, {
 			outdoorTempC: data.outdoorTempC,
+			indoorTempC: data.indoorTempC,
+			latitude: data.latitude,
+			longitude: data.longitude,
 		});
 
 		if (error) {
@@ -146,6 +154,37 @@ export const simulateExistingFn = createServerFn({ method: "POST" })
 		}
 
 		return result;
+	});
+
+// ---------------------------------------------------------------------------
+// Live weather & geocoding
+// ---------------------------------------------------------------------------
+
+export const getLiveWeatherFn = createServerFn({ method: "GET" })
+	.validator((data: unknown) =>
+		z
+			.object({
+				latitude: z.number().min(-90).max(90).optional().nullable(),
+				longitude: z.number().min(-180).max(180).optional().nullable(),
+			})
+			.optional()
+			.parse(data),
+	)
+	.handler(async ({ data }) => {
+		return fetchOutdoorTempC(data?.latitude, data?.longitude);
+	});
+
+export const searchLocationsFn = createServerFn({ method: "GET" })
+	.validator((data: unknown) =>
+		z
+			.object({
+				query: z.string().min(2).max(100),
+			})
+			.parse(data),
+	)
+	.handler(async ({ data }) => {
+		const locations = await searchLocations(data.query);
+		return { locations };
 	});
 
 // ---------------------------------------------------------------------------

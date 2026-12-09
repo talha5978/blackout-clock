@@ -10,7 +10,12 @@ export const Route = createRootRouteWithContext<{
 		meta: [
 			{ charSet: "utf-8" },
 			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			{ title: "App — TanStack Start Template" },
+			{ title: "Blackout Clock — Winter Outage Thermal Countdown" },
+			{
+				name: "description",
+				content:
+					"Calculate how many hours your home stays safe during a winter power outage using live outdoor weather and Newton’s cooling model.",
+			},
 		],
 		links: [{ rel: "stylesheet", href: appCss }],
 	}),

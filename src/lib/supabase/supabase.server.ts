@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getCookies, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 import type { Database } from "~/types/database";
 
@@ -33,7 +34,7 @@ export function createSupabaseClient(request: Request) {
 		},
 	});
 
-	return { supabase, headers };
+	return { supabase: supabase as unknown as SupabaseClient<Database>, headers };
 }
 
 /**

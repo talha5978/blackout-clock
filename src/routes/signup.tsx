@@ -30,77 +30,99 @@ function SignupPage() {
 			toast.success("Account created — check your email to verify");
 			navigate({ to: "/dashboard" });
 		} catch (err: any) {
-			toast.error(err?.message || "Signup failed");
+			toast.error(err?.message || "Unable to create account. Check your details and try again.");
 		}
 	}
 
 	return (
-		<div className="min-h-screen flex items-center justify-center px-4">
-			<div className="w-full max-w-sm space-y-8">
-				<div className="text-center space-y-2">
-					<h1 className="text-2xl font-bold tracking-tight">Create account</h1>
-					<p className="text-sm text-muted-foreground">
-						Already have an account?{" "}
-						<Link to="/login" className="underline underline-offset-4 hover:text-foreground">
-							Sign in
-						</Link>
-					</p>
+		<div className="min-h-screen flex flex-col bg-background">
+			<header className="border-b">
+				<div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+					<Link to="/" className="font-semibold tracking-tight">
+						Blackout Clock
+					</Link>
+					<Link to="/simulate" className="text-sm text-muted-foreground hover:text-foreground">
+						Quick simulator
+					</Link>
 				</div>
+			</header>
 
-				<form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-					<div className="space-y-2">
-						<label htmlFor="full_name" className="text-sm font-medium">
-							Full name
-						</label>
-						<input
-							id="full_name"
-							type="text"
-							className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-							placeholder="Jane Doe"
-							{...register("full_name")}
-						/>
+			<main className="flex-1 flex items-center justify-center px-4 py-10">
+				<div className="w-full max-w-sm rounded-xl border bg-card p-6 sm:p-7 space-y-6">
+					<div className="space-y-1.5">
+						<h1 className="text-2xl font-bold tracking-tight">Create account</h1>
+						<p className="text-sm text-muted-foreground">
+							Already have an account?{" "}
+							<Link to="/login" className="underline underline-offset-4 hover:text-foreground">
+								Sign in
+							</Link>
+						</p>
 					</div>
 
-					<div className="space-y-2">
-						<label htmlFor="email" className="text-sm font-medium">
-							Email
-						</label>
-						<input
-							id="email"
-							type="email"
-							autoComplete="email"
-							className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-							placeholder="you@example.com"
-							{...register("email")}
-						/>
-						{errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
-					</div>
+					<form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+						<div className="space-y-1.5">
+							<label htmlFor="full_name" className="block text-sm font-medium">
+								Full name
+							</label>
+							<input
+								id="full_name"
+								type="text"
+								autoComplete="name"
+								className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+								placeholder="Jane Doe"
+								{...register("full_name")}
+							/>
+						</div>
 
-					<div className="space-y-2">
-						<label htmlFor="password" className="text-sm font-medium">
-							Password
-						</label>
-						<input
-							id="password"
-							type="password"
-							autoComplete="new-password"
-							className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-							{...register("password")}
-						/>
-						{errors.password && (
-							<p className="text-xs text-destructive">{errors.password.message}</p>
-						)}
-					</div>
+						<div className="space-y-1.5">
+							<label htmlFor="email" className="block text-sm font-medium">
+								Email
+							</label>
+							<input
+								id="email"
+								type="email"
+								autoComplete="email"
+								aria-invalid={errors.email ? "true" : undefined}
+								className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+								placeholder="you@example.com"
+								{...register("email")}
+							/>
+							{errors.email && (
+								<p className="text-xs text-destructive" role="alert">
+									{errors.email.message}
+								</p>
+							)}
+						</div>
 
-					<button
-						type="submit"
-						disabled={isSubmitting}
-						className="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 transition"
-					>
-						{isSubmitting ? "Creating…" : "Create account"}
-					</button>
-				</form>
-			</div>
+						<div className="space-y-1.5">
+							<label htmlFor="password" className="block text-sm font-medium">
+								Password
+							</label>
+							<input
+								id="password"
+								type="password"
+								autoComplete="new-password"
+								aria-invalid={errors.password ? "true" : undefined}
+								className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+								{...register("password")}
+							/>
+							{errors.password && (
+								<p className="text-xs text-destructive" role="alert">
+									{errors.password.message}
+								</p>
+							)}
+						</div>
+
+						<button
+							type="submit"
+							disabled={isSubmitting}
+							className="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+						>
+							{isSubmitting ? "Creating account…" : "Create account"}
+						</button>
+					</form>
+				</div>
+			</main>
 		</div>
 	);
 }

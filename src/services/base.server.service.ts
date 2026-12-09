@@ -10,9 +10,9 @@ export class BaseService {
 	readonly request: Request;
 	readonly headers: Headers;
 
-	protected readonly PROFILES_TABLE = "profiles";
-	protected readonly HOUSEHOLDS_TABLE = "households";
-	protected readonly SIMULATION_RUNS_TABLE = "simulation_runs";
+	protected readonly PROFILES_TABLE = "profiles" as const;
+	protected readonly HOUSEHOLDS_TABLE = "households" as const;
+	protected readonly SIMULATION_RUNS_TABLE = "simulation_runs" as const;
 
 	constructor(request: Request) {
 		const { supabase, headers } = createSupabaseClient(request);
