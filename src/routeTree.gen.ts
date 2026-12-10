@@ -8,281 +8,276 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as LogoutRouteImport } from './routes/logout'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as SimulateRouteImport } from './routes/simulate'
-import { Route as AuthenticatedCompleteProfileRouteImport } from './routes/_authenticated/complete-profile'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedFeedRouteImport } from './routes/_authenticated/feed'
-import { Route as AuthenticatedRespondersRouteImport } from './routes/_authenticated/responders'
-import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as AuthenticatedRouteImport } from "./routes/_authenticated";
+import { Route as LoginRouteImport } from "./routes/login";
+import { Route as LogoutRouteImport } from "./routes/logout";
+import { Route as SignupRouteImport } from "./routes/signup";
+import { Route as SimulateRouteImport } from "./routes/simulate";
+import { Route as AuthenticatedCompleteProfileRouteImport } from "./routes/_authenticated/complete-profile";
+import { Route as AuthenticatedDashboardRouteImport } from "./routes/_authenticated/dashboard";
+import { Route as AuthenticatedFeedRouteImport } from "./routes/_authenticated/feed";
+import { Route as AuthenticatedRespondersRouteImport } from "./routes/_authenticated/responders";
+import { Route as AuthCallbackRouteImport } from "./routes/auth.callback";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/",
+	path: "/",
+	getParentRoute: () => rootRouteImport,
+} as any);
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/_authenticated",
+	getParentRoute: () => rootRouteImport,
+} as any);
 const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/login",
+	path: "/login",
+	getParentRoute: () => rootRouteImport,
+} as any);
 const LogoutRoute = LogoutRouteImport.update({
-  id: '/logout',
-  path: '/logout',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/logout",
+	path: "/logout",
+	getParentRoute: () => rootRouteImport,
+} as any);
 const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/signup",
+	path: "/signup",
+	getParentRoute: () => rootRouteImport,
+} as any);
 const SimulateRoute = SimulateRouteImport.update({
-  id: '/simulate',
-  path: '/simulate',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedCompleteProfileRoute =
-  AuthenticatedCompleteProfileRouteImport.update({
-    id: '/complete-profile',
-    path: '/complete-profile',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
+	id: "/simulate",
+	path: "/simulate",
+	getParentRoute: () => rootRouteImport,
+} as any);
+const AuthenticatedCompleteProfileRoute = AuthenticatedCompleteProfileRouteImport.update({
+	id: "/complete-profile",
+	path: "/complete-profile",
+	getParentRoute: () => AuthenticatedRoute,
+} as any);
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
+	id: "/dashboard",
+	path: "/dashboard",
+	getParentRoute: () => AuthenticatedRoute,
+} as any);
 const AuthenticatedFeedRoute = AuthenticatedFeedRouteImport.update({
-  id: '/feed',
-  path: '/feed',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
+	id: "/feed",
+	path: "/feed",
+	getParentRoute: () => AuthenticatedRoute,
+} as any);
 const AuthenticatedRespondersRoute = AuthenticatedRespondersRouteImport.update({
-  id: '/responders',
-  path: '/responders',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
+	id: "/responders",
+	path: "/responders",
+	getParentRoute: () => AuthenticatedRoute,
+} as any);
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
-  id: '/auth/callback',
-  path: '/auth/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/auth/callback",
+	path: "/auth/callback",
+	getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/login': typeof LoginRoute
-  '/logout': typeof LogoutRoute
-  '/signup': typeof SignupRoute
-  '/simulate': typeof SimulateRoute
-  '/complete-profile': typeof AuthenticatedCompleteProfileRoute
-  '/dashboard': typeof AuthenticatedDashboardRoute
-  '/feed': typeof AuthenticatedFeedRoute
-  '/responders': typeof AuthenticatedRespondersRoute
-  '/auth/callback': typeof AuthCallbackRoute
+	"/": typeof IndexRoute;
+	"/login": typeof LoginRoute;
+	"/logout": typeof LogoutRoute;
+	"/signup": typeof SignupRoute;
+	"/simulate": typeof SimulateRoute;
+	"/complete-profile": typeof AuthenticatedCompleteProfileRoute;
+	"/dashboard": typeof AuthenticatedDashboardRoute;
+	"/feed": typeof AuthenticatedFeedRoute;
+	"/responders": typeof AuthenticatedRespondersRoute;
+	"/auth/callback": typeof AuthCallbackRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/login': typeof LoginRoute
-  '/logout': typeof LogoutRoute
-  '/signup': typeof SignupRoute
-  '/simulate': typeof SimulateRoute
-  '/complete-profile': typeof AuthenticatedCompleteProfileRoute
-  '/dashboard': typeof AuthenticatedDashboardRoute
-  '/feed': typeof AuthenticatedFeedRoute
-  '/responders': typeof AuthenticatedRespondersRoute
-  '/auth/callback': typeof AuthCallbackRoute
+	"/": typeof IndexRoute;
+	"/login": typeof LoginRoute;
+	"/logout": typeof LogoutRoute;
+	"/signup": typeof SignupRoute;
+	"/simulate": typeof SimulateRoute;
+	"/complete-profile": typeof AuthenticatedCompleteProfileRoute;
+	"/dashboard": typeof AuthenticatedDashboardRoute;
+	"/feed": typeof AuthenticatedFeedRoute;
+	"/responders": typeof AuthenticatedRespondersRoute;
+	"/auth/callback": typeof AuthCallbackRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/login': typeof LoginRoute
-  '/logout': typeof LogoutRoute
-  '/signup': typeof SignupRoute
-  '/simulate': typeof SimulateRoute
-  '/_authenticated/complete-profile': typeof AuthenticatedCompleteProfileRoute
-  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/feed': typeof AuthenticatedFeedRoute
-  '/_authenticated/responders': typeof AuthenticatedRespondersRoute
-  '/auth/callback': typeof AuthCallbackRoute
+	__root__: typeof rootRouteImport;
+	"/": typeof IndexRoute;
+	"/_authenticated": typeof AuthenticatedRouteWithChildren;
+	"/login": typeof LoginRoute;
+	"/logout": typeof LogoutRoute;
+	"/signup": typeof SignupRoute;
+	"/simulate": typeof SimulateRoute;
+	"/_authenticated/complete-profile": typeof AuthenticatedCompleteProfileRoute;
+	"/_authenticated/dashboard": typeof AuthenticatedDashboardRoute;
+	"/_authenticated/feed": typeof AuthenticatedFeedRoute;
+	"/_authenticated/responders": typeof AuthenticatedRespondersRoute;
+	"/auth/callback": typeof AuthCallbackRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/login'
-    | '/logout'
-    | '/signup'
-    | '/simulate'
-    | '/complete-profile'
-    | '/dashboard'
-    | '/feed'
-    | '/responders'
-    | '/auth/callback'
-  fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/login'
-    | '/logout'
-    | '/signup'
-    | '/simulate'
-    | '/complete-profile'
-    | '/dashboard'
-    | '/feed'
-    | '/responders'
-    | '/auth/callback'
-  id:
-    | '__root__'
-    | '/'
-    | '/_authenticated'
-    | '/login'
-    | '/logout'
-    | '/signup'
-    | '/simulate'
-    | '/_authenticated/complete-profile'
-    | '/_authenticated/dashboard'
-    | '/_authenticated/feed'
-    | '/_authenticated/responders'
-    | '/auth/callback'
-  fileRoutesById: FileRoutesById
+	fileRoutesByFullPath: FileRoutesByFullPath;
+	fullPaths:
+		| "/"
+		| "/login"
+		| "/logout"
+		| "/signup"
+		| "/simulate"
+		| "/complete-profile"
+		| "/dashboard"
+		| "/feed"
+		| "/responders"
+		| "/auth/callback";
+	fileRoutesByTo: FileRoutesByTo;
+	to:
+		| "/"
+		| "/login"
+		| "/logout"
+		| "/signup"
+		| "/simulate"
+		| "/complete-profile"
+		| "/dashboard"
+		| "/feed"
+		| "/responders"
+		| "/auth/callback";
+	id:
+		| "__root__"
+		| "/"
+		| "/_authenticated"
+		| "/login"
+		| "/logout"
+		| "/signup"
+		| "/simulate"
+		| "/_authenticated/complete-profile"
+		| "/_authenticated/dashboard"
+		| "/_authenticated/feed"
+		| "/_authenticated/responders"
+		| "/auth/callback";
+	fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  LoginRoute: typeof LoginRoute
-  LogoutRoute: typeof LogoutRoute
-  SignupRoute: typeof SignupRoute
-  SimulateRoute: typeof SimulateRoute
-  AuthCallbackRoute: typeof AuthCallbackRoute
+	IndexRoute: typeof IndexRoute;
+	AuthenticatedRoute: typeof AuthenticatedRouteWithChildren;
+	LoginRoute: typeof LoginRoute;
+	LogoutRoute: typeof LogoutRoute;
+	SignupRoute: typeof SignupRoute;
+	SimulateRoute: typeof SimulateRoute;
+	AuthCallbackRoute: typeof AuthCallbackRoute;
 }
 
-declare module '@tanstack/react-router' {
-  interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/logout': {
-      id: '/logout'
-      path: '/logout'
-      fullPath: '/logout'
-      preLoaderRoute: typeof LogoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/simulate': {
-      id: '/simulate'
-      path: '/simulate'
-      fullPath: '/simulate'
-      preLoaderRoute: typeof SimulateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/complete-profile': {
-      id: '/_authenticated/complete-profile'
-      path: '/complete-profile'
-      fullPath: '/complete-profile'
-      preLoaderRoute: typeof AuthenticatedCompleteProfileRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/feed': {
-      id: '/_authenticated/feed'
-      path: '/feed'
-      fullPath: '/feed'
-      preLoaderRoute: typeof AuthenticatedFeedRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/responders': {
-      id: '/_authenticated/responders'
-      path: '/responders'
-      fullPath: '/responders'
-      preLoaderRoute: typeof AuthenticatedRespondersRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/auth/callback': {
-      id: '/auth/callback'
-      path: '/auth/callback'
-      fullPath: '/auth/callback'
-      preLoaderRoute: typeof AuthCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-  }
+declare module "@tanstack/react-router" {
+	interface FileRoutesByPath {
+		"/": {
+			id: "/";
+			path: "/";
+			fullPath: "/";
+			preLoaderRoute: typeof IndexRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+		"/_authenticated": {
+			id: "/_authenticated";
+			path: "";
+			fullPath: "/";
+			preLoaderRoute: typeof AuthenticatedRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+		"/login": {
+			id: "/login";
+			path: "/login";
+			fullPath: "/login";
+			preLoaderRoute: typeof LoginRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+		"/logout": {
+			id: "/logout";
+			path: "/logout";
+			fullPath: "/logout";
+			preLoaderRoute: typeof LogoutRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+		"/signup": {
+			id: "/signup";
+			path: "/signup";
+			fullPath: "/signup";
+			preLoaderRoute: typeof SignupRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+		"/simulate": {
+			id: "/simulate";
+			path: "/simulate";
+			fullPath: "/simulate";
+			preLoaderRoute: typeof SimulateRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+		"/_authenticated/complete-profile": {
+			id: "/_authenticated/complete-profile";
+			path: "/complete-profile";
+			fullPath: "/complete-profile";
+			preLoaderRoute: typeof AuthenticatedCompleteProfileRouteImport;
+			parentRoute: typeof AuthenticatedRoute;
+		};
+		"/_authenticated/dashboard": {
+			id: "/_authenticated/dashboard";
+			path: "/dashboard";
+			fullPath: "/dashboard";
+			preLoaderRoute: typeof AuthenticatedDashboardRouteImport;
+			parentRoute: typeof AuthenticatedRoute;
+		};
+		"/_authenticated/feed": {
+			id: "/_authenticated/feed";
+			path: "/feed";
+			fullPath: "/feed";
+			preLoaderRoute: typeof AuthenticatedFeedRouteImport;
+			parentRoute: typeof AuthenticatedRoute;
+		};
+		"/_authenticated/responders": {
+			id: "/_authenticated/responders";
+			path: "/responders";
+			fullPath: "/responders";
+			preLoaderRoute: typeof AuthenticatedRespondersRouteImport;
+			parentRoute: typeof AuthenticatedRoute;
+		};
+		"/auth/callback": {
+			id: "/auth/callback";
+			path: "/auth/callback";
+			fullPath: "/auth/callback";
+			preLoaderRoute: typeof AuthCallbackRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+	}
 }
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedCompleteProfileRoute: typeof AuthenticatedCompleteProfileRoute
-  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedFeedRoute: typeof AuthenticatedFeedRoute
-  AuthenticatedRespondersRoute: typeof AuthenticatedRespondersRoute
+	AuthenticatedCompleteProfileRoute: typeof AuthenticatedCompleteProfileRoute;
+	AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute;
+	AuthenticatedFeedRoute: typeof AuthenticatedFeedRoute;
+	AuthenticatedRespondersRoute: typeof AuthenticatedRespondersRoute;
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedCompleteProfileRoute: AuthenticatedCompleteProfileRoute,
-  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedFeedRoute: AuthenticatedFeedRoute,
-  AuthenticatedRespondersRoute: AuthenticatedRespondersRoute,
-}
+	AuthenticatedCompleteProfileRoute: AuthenticatedCompleteProfileRoute,
+	AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+	AuthenticatedFeedRoute: AuthenticatedFeedRoute,
+	AuthenticatedRespondersRoute: AuthenticatedRespondersRoute,
+};
 
-const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
-  AuthenticatedRouteChildren,
-)
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(AuthenticatedRouteChildren);
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AuthenticatedRoute: AuthenticatedRouteWithChildren,
-  LoginRoute: LoginRoute,
-  LogoutRoute: LogoutRoute,
-  SignupRoute: SignupRoute,
-  SimulateRoute: SimulateRoute,
-  AuthCallbackRoute: AuthCallbackRoute,
-}
-export const routeTree = rootRouteImport
-  ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+	IndexRoute: IndexRoute,
+	AuthenticatedRoute: AuthenticatedRouteWithChildren,
+	LoginRoute: LoginRoute,
+	LogoutRoute: LogoutRoute,
+	SignupRoute: SignupRoute,
+	SimulateRoute: SimulateRoute,
+	AuthCallbackRoute: AuthCallbackRoute,
+};
+export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
+import type { getRouter } from "./router.tsx";
+import type { createStart } from "@tanstack/react-start";
+declare module "@tanstack/react-start" {
+	interface Register {
+		ssr: true;
+		router: Awaited<ReturnType<typeof getRouter>>;
+	}
 }
